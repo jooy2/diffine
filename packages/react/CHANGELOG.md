@@ -4,6 +4,10 @@
 
 ## vNext (2026--)
 
+## v1.1.0 (2026-12-29)
+
+The documents gained a third layout, which draws an edited line once. A picture can be compared with a side that has none, and the panes of a picture comparison can run down the page instead of across it. Both views can be drawn larger or smaller with one number. Two pictures with nothing in common are compared several times faster, and a change of more than about 120,000 lines no longer fails.
+
 ### Breaking changes
 
 - **`DiffineView` has a third value, `'merged'`.** A `switch` over it that checks every case, or a `Record<DiffineView, …>`, needs an entry for it.
