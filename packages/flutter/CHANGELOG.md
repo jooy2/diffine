@@ -4,6 +4,10 @@
 
 ## vNext (2026--)
 
+## v1.1.0 (2026-12-29)
+
+The documents gained a third layout, which draws an edited line once. A picture can be compared with a side that has none, and the panes of a picture comparison can run down the page instead of across it. Both views can be drawn larger or smaller with one number. Two pictures with nothing in common are compared about five times faster, and most of the fixes are to copying text and to moving and zooming a picture.
+
 ### Breaking changes
 
 - **`DiffineStrings` takes three more words**, so an application that builds one from scratch has to give `imageAdded`, `imageRemoved` and `absent`. One built with `copyWith` over a locale's own table is unaffected.
