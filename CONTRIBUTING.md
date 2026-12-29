@@ -100,8 +100,8 @@ A maintainer reads and tests the change before it is merged. That can take a whi
 
 This part is for maintainers. The two packages are released separately, each by a tag of its own: `react-v1.1.0` publishes `diffine-react` to npm, and `flutter-v1.1.0` publishes `diffine` to pub.dev. The workflow tests the package, publishes it, and then writes a [GitHub release](https://github.com/jooy2/diffine/releases) that holds the changelog of that version and the file that was published.
 
-1. In the `CHANGELOG.md` of the package, replace `vNext (2026--)` with the version and today's date, as in `v1.1.0 (2026-12-29)`.
-2. Set the same version in the manifest. In `packages/react`, `npm version 1.1.0 --no-git-tag-version` writes both `package.json` and `package-lock.json`. In `packages/flutter`, edit `version` in `pubspec.yaml`.
+1. In the `CHANGELOG.md` of the package, turn `vNext (2026--)` into the version and today's date, as in `v1.1.0 (2026-12-29)`, and leave an empty `vNext` above it.
+2. Set the same version in the manifest. In `packages/react`, `npm version 1.1.0 --no-git-tag-version` writes both `package.json` and `package-lock.json`. In `packages/flutter`, edit `version` in `pubspec.yaml` and the version `example/pubspec.lock` gives for `diffine`.
 3. Commit the two together, as in `[react] chore: bump package version to 1.1.0`, push `main`, and wait for its tests to pass.
 4. Tag that commit and push the tag:
 
