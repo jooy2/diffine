@@ -175,7 +175,12 @@ export function compareText(before: string, after: string, options: TextOptions)
       options
     );
 
-    rows.push(...built.rows);
+    // One at a time rather than spread into a single `push`: an engine limits how
+    // many arguments a call takes, and a long enough change goes past it.
+    for (const row of built.rows) {
+      rows.push(row);
+    }
+
     countRows(built.rows, stats);
 
     changes.push({

@@ -206,6 +206,16 @@ describe('parsePatch', () => {
 
     expect(shapes(parsePatch(patch)[0].result)).toEqual(['replace 1:-- not a header | 1:kept']);
   });
+
+  it('reads a file longer than a call can take arguments', () => {
+    const count = 200_000;
+    const added = numbered(count).replace(/^/gm, '+');
+    const [file] = parsePatch(`--- /dev/null\n+++ b/long.txt\n@@ -0,0 +1,${count} @@\n${added}\n`);
+
+    expect(file.result.rows).toHaveLength(count);
+    expect(file.result.stats).toEqual({ unchanged: 0, changed: 0, inserted: count, deleted: 0 });
+    expect(shape(file.result.rows[count - 1])).toBe(`insert · | ${count}:line ${count}`);
+  });
 });
 
 describe('formatPatch and parsePatch together', () => {

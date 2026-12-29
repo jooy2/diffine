@@ -210,6 +210,17 @@ describe('diffText', () => {
       { kind: 'insert', text: '2' }
     ]);
   });
+
+  it('takes one change longer than a call can take arguments', () => {
+    const count = 200_000;
+    const long = Array.from({ length: count }, (_unused, index) => `line ${index}`).join('\n');
+    const result = diffText('', long);
+
+    expect(result.rows).toHaveLength(count);
+    expect(result.stats).toEqual({ unchanged: 0, changed: 0, inserted: count, deleted: 0 });
+    expect(result.changes).toHaveLength(1);
+    expect(result.changes[0]).toMatchObject({ kind: 'insert', rowStart: 0, rowEnd: count });
+  });
 });
 
 describe('the whitespace and case options', () => {

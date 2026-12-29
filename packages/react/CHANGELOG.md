@@ -36,6 +36,8 @@
 
 - **A pinch on a trackpad zooms as far as the fingers moved.** A browser hands a pinch over as the wheel with Control held, and it was read at the rate of the wheel, so fingers that doubled their distance zoomed a picture by a fifth. It is now read at the rate the browser writes it in, and a pinch that doubles the distance doubles the zoom. Control and a mouse wheel is the same event, and no single one of those zooms further than a notch of the wheel does.
 
+- **A change of more than about 120,000 lines no longer throws.** `diffText` and `parsePatch` threw `RangeError: Maximum call stack size exceeded` once a single uninterrupted change went past what the engine allows, and an empty file against a long one was enough to do it. `TextDiff` compares while it renders, so there the error took the component down.
+
 ## v1.0.0 (2026-09-12)
 
 The first stable release. Each view is its own entry now, so a page carries the comparison it asked for and nothing of the other one. The documents gained folding, patches read and written, marks over the whitespace and arrows for taking a change across; the pictures gained a loupe, a mask that can be written out as a file of its own, and a comparison of several at once rather than a pair.

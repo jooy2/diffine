@@ -334,7 +334,12 @@ export function parsePatch(patch: string, options?: DiffOptions): DiffPatchFile[
     const rowStart = file.rows.length;
     const built = changeRows(removed, added, removedStart, addedStart, settled);
 
-    file.rows.push(...built.rows);
+    // One at a time, for the reason `compareText` does it: a spread is an
+    // argument per row, and a call only takes so many.
+    for (const row of built.rows) {
+      file.rows.push(row);
+    }
+
     countRows(built.rows, file.stats);
     file.changes.push({
       kind: built.kind,
