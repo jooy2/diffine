@@ -10,7 +10,7 @@ A report is more useful with the version it affects, the environment it happens 
 
 ## Which versions are fixed
 
-The latest published version of each package. Diffine is before `1.0.0`, so there are no maintained release branches behind it, and the fix for anything reported is a new version rather than a patch to an old one.
+The latest published version of each package. There are no maintained release branches behind it, so the fix for anything reported is a new version rather than a patch to an old one.
 
 ## What happens next
 
