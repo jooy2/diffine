@@ -1,0 +1,83 @@
+name: publish-flutter
+
+# Pushing a tag such as `flutter-v1.1.0` publishes `diffine` to pub.dev and
+# writes its GitHub release. "Releasing" in `CONTRIBUTING.md` has the steps.
+#
+# There is no pub.dev credential. pub.dev is told once, on the admin page of the
+# package, to trust this repository and tags of the form `flutter-v{{version}}`,
+# and takes the short-lived identity GitHub signs for a run instead. It accepts
+# that only from a run a tag started.
+#
+# @see https://dart.dev/tools/pub/automated-publishing
+
+on:
+  push:
+    tags:
+      - 'flutter-v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/run-test-flutter.yml
+
+  # Before anything is published, because it fails on a tag that does not match
+  # the package.
+  notes:
+    runs-on: ubuntu-latest
+    name: Write the release notes
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        name: Setup Node.js
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Write the release notes
+        run: node .github/scripts/release-notes.mjs "$GITHUB_REF_NAME" > notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: notes.md
+          if-no-files-found: error
+
+  # The Dart team's own workflow, which is what pub.dev asks for. It validates
+  # the package, packs it without network access, and publishes that archive from
+  # a job that runs none of the package's code.
+  publish:
+    needs: [test, notes]
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/flutter
+
+  # Last, so that a release on GitHub is always a version pub.dev has.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    name: Write the GitHub release
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+      # The archive the workflow above published, under the name it gives it.
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-archive
+      - name: Create the release
+        run: |
+          version="${GITHUB_REF_NAME#flutter-v}"
+          mv package.tar.gz "diffine-$version.tar.gz"
+          gh release create "$GITHUB_REF_NAME" "diffine-$version.tar.gz" \
+            --verify-tag \
+            --title "diffine for Flutter v$version" \
+            --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

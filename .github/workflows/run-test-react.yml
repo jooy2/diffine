@@ -9,6 +9,8 @@ on:
       - packages/react/**
       - .github/workflows/run-test-react.yml
   workflow_dispatch:
+  # `publish-react` runs the same checks before it publishes.
+  workflow_call:
 
 defaults:
   run:

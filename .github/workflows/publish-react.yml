@@ -1,0 +1,102 @@
+name: publish-react
+
+# Pushing a tag such as `react-v1.1.0` publishes `diffine-react` to npm and
+# writes its GitHub release. "Releasing" in `CONTRIBUTING.md` has the steps.
+#
+# There is no npm token. npm is told once, in the settings of the package, to
+# trust this repository and this file by name, and takes the short-lived
+# identity GitHub signs for a run instead. Renaming the file breaks that.
+#
+# @see https://docs.npmjs.com/trusted-publishers
+
+on:
+  push:
+    tags:
+      - 'react-v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/run-test-react.yml
+
+  # Apart from the job that publishes, because installing runs the code of every
+  # development dependency and none of it should be able to ask for the identity
+  # npm trusts. What is packed here is the file that is published and the file
+  # that is attached to the release.
+  pack:
+    runs-on: ubuntu-latest
+    name: Pack the release
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        name: Setup Node.js
+        with:
+          node-version: '24'
+          # A cache is written by other runs, and this build is the one that
+          # ships.
+          package-manager-cache: false
+      # First, because it fails on a tag that does not match the package.
+      - name: Write the release notes
+        run: |
+          mkdir release
+          node .github/scripts/release-notes.mjs "$GITHUB_REF_NAME" > release/notes.md
+      - run: npm ci
+        working-directory: ./packages/react
+      # `prepare` builds `dist/` before the files are collected.
+      - name: Pack
+        run: npm pack --pack-destination "$GITHUB_WORKSPACE/release"
+        working-directory: ./packages/react
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: [test, pack]
+    runs-on: ubuntu-latest
+    name: Publish to npm
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/setup-node@v6
+        name: Setup Node.js
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      # npm adds the provenance statement by itself when it is given an identity
+      # rather than a token.
+      - name: Publish
+        run: npm publish ./release/*.tgz --ignore-scripts
+
+  # Last, so that a release on GitHub is always a version npm has.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    name: Write the GitHub release
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Create the release
+        run: >-
+          gh release create "$GITHUB_REF_NAME" release/*.tgz
+          --verify-tag
+          --title "diffine-react ${GITHUB_REF_NAME#react-}"
+          --notes-file release/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

@@ -9,6 +9,8 @@ on:
       - packages/flutter/**
       - .github/workflows/run-test-flutter.yml
   workflow_dispatch:
+  # `publish-flutter` runs the same checks before it publishes.
+  workflow_call:
 
 defaults:
   run:

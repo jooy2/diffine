@@ -95,3 +95,28 @@ Never commit a secret, a build artifact, a dependency folder, an editor setting,
 - Write in English.
 
 A maintainer reads and tests the change before it is merged. That can take a while, and you may be asked for a revision or for something the description left out.
+
+## Releasing
+
+This part is for maintainers. The two packages are released separately, each by a tag of its own: `react-v1.1.0` publishes `diffine-react` to npm, and `flutter-v1.1.0` publishes `diffine` to pub.dev. The workflow tests the package, publishes it, and then writes a [GitHub release](https://github.com/jooy2/diffine/releases) that holds the changelog of that version and the file that was published.
+
+1. In the `CHANGELOG.md` of the package, replace `vNext (2026--)` with the version and today's date, as in `v1.1.0 (2026-12-29)`.
+2. Set the same version in the manifest. In `packages/react`, `npm version 1.1.0 --no-git-tag-version` writes both `package.json` and `package-lock.json`. In `packages/flutter`, edit `version` in `pubspec.yaml`.
+3. Commit the two together, as in `[react] chore: bump package version to 1.1.0`, push `main`, and wait for its tests to pass.
+4. Tag that commit and push the tag:
+
+```bash
+git tag react-v1.1.0
+git push origin react-v1.1.0
+```
+
+Nothing is published when the tag, the manifest and the changelog do not name the same version. Delete the tag, correct the commit, and tag again. A version that has been published cannot be published a second time, so a mistake found later is fixed by the next version.
+
+If publishing worked and only the GitHub release failed, choose "Re-run failed jobs" on the run. It does not publish again.
+
+### Setting up a registry
+
+Neither workflow holds a token. Each registry is told once which repository to trust, and accepts the identity GitHub gives to a run of the workflow.
+
+- **npm**: in the settings of [`diffine-react`](https://www.npmjs.com/package/diffine-react), add GitHub Actions as a trusted publisher with the user `jooy2`, the repository `diffine` and the workflow filename `publish-react.yml`. Leave the environment empty, and allow `npm publish`, which is off unless it is chosen. npm drops a publisher that has not published within two days of being added, so add it when a release is ready to go out.
+- **pub.dev**: on the [admin page](https://pub.dev/packages/diffine/admin) of `diffine`, enable publishing from GitHub Actions with the repository `jooy2/diffine` and the tag pattern `flutter-v{{version}}`.
