@@ -30,6 +30,8 @@
 
 - **Two pictures with nothing in common are compared four to five times faster.** Every pixel of such a pair differs, and each one was checked for an edge drawn smooth by looking for something level around it in both pictures before anything cheaper was asked. The page answered nothing while that ran: about a second for two photographs of four million pixels. The check for something level now comes first and its answers are kept, which brings the same pair down to a quarter of a second or less. The result is the same to the pixel.
 
+- **`highlight.js` 11.13 is the oldest version the package installs with**, where it was 11.12. It colours the newer syntax of several languages, and it fixes slow patterns in the grammars for Bash, C#, Perl, YAML and others, which a document written to trigger them could use to freeze the page.
+
 ### Fixed
 
 - **A pinch on a trackpad zooms as far as the fingers moved.** A browser hands a pinch over as the wheel with Control held, and it was read at the rate of the wheel, so fingers that doubled their distance zoomed a picture by a fifth. It is now read at the rate the browser writes it in, and a pinch that doubles the distance doubles the zoom. Control and a mouse wheel is the same event, and no single one of those zooms further than a notch of the wheel does.
